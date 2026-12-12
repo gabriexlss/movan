@@ -1,83 +1,53 @@
-# 🚐 Movan
+# Movan
 
-**Gestão de transporte escolar em uma plataforma web.**
+Plataforma web de gestão para motoristas de transporte escolar, desenvolvida como Trabalho de Conclusão de Curso (TCC) no Técnico em Desenvolvimento de Sistemas da **ETEC Jardim Ângela** (2026).
 
-O Movan é um Trabalho de Conclusão de Curso de Desenvolvimento de Sistemas da **ETEC Jardim Ângela**, desenvolvido para apoiar a organização do trabalho de motoristas de transporte escolar.
+**Aplicação:** [movan.org](https://www.movan.org) · **Documentação da API:** [devdocs.movan.org](https://devdocs.movan.org)
 
-A proposta é centralizar informações de alunos, responsáveis e escolas, facilitar a preparação de contratos e apoiar o acompanhamento financeiro e o planejamento de trajetos.
+## Sobre o projeto
 
-> **Projeto em desenvolvimento.** As funcionalidades estão distribuídas entre a `main` e branches de trabalho. A existência de uma tela ou endpoint não significa que o fluxo completo já esteja integrado. O estado abaixo foi conferido em **29/10/2026**.
+Motoristas de transporte escolar costumam dividir o controle do trabalho entre planilhas, cadernos e conversas de WhatsApp. O Movan reúne essas informações em um único sistema web para organizar cadastros, contratos, cobranças mensais e trajetos por turno.
 
-## O problema
+### Principais funcionalidades
 
-O uso de anotações, mensagens e planilhas separadas dificulta a consulta dos dados dos clientes e o acompanhamento das atividades do transporte escolar. O Movan busca reunir essas informações em uma interface acessível, reduzindo retrabalho e facilitando a gestão do serviço.
+- **Conta do motorista:** cadastro com CPF ou CNPJ, login com senha ou Google OAuth, verificação de e-mail por código, recuperação de senha e exclusão agendada de conta (retenção de 30 dias).
+- **Gestão de cadastros:** controle de alunos, responsáveis, escolas e turnos atendidos.
+- **Contratos e assinatura digital:** montagem de contratos com cláusulas padrão e personalizadas, geração de PDF e envio de link temporário (válido por 15 dias) para assinatura digital do responsável.
+- **Financeiro:** geração automática e acompanhamento de mensalidades, registro de entradas e saídas e painel com resumo mensal.
+- **Rotas:** planejamento e otimização da ordem de paradas por turno com a Google Maps Route Optimization API e visualização em mapa interativo.
 
-## Funcionalidades e estágio atual
+## Tecnologias utilizadas
 
-| Módulo | Estado da implementação | Onde acompanhar |
-| --- | --- | --- |
-| Conta do motorista | Cadastro com CPF ou CNPJ, login, verificação de e-mail, recuperação de senha, edição de perfil, integração com Google e exclusão de conta com período de retenção de 30 dias. | `main` |
-| Alunos, responsáveis e escolas | API de cadastro, consulta, edição e exclusão. As telas estão em desenvolvimento; criação e listagem de responsáveis e escolas já possuem integração na branch específica. | `gestaoClientes` e `feat/integracaoClientes` |
-| Contratos e cláusulas | API de rascunhos, cláusulas padrão e personalizadas, ordenação, consulta com cláusulas e PDF e cancelamento de contratos ativos ou aguardando assinatura. | `contratos` |
-| Documentos e assinaturas | API de geração de PDF com assinatura do motorista, link válido por 15 dias, assinatura do responsável, PDF com ambas as imagens e recriação de link. A integração das telas segue em desenvolvimento. | API em `contratos`; telas em `feat/telaContratos` |
-| Financeiro | Telas e interações em desenvolvimento, ainda com dados de exemplo. | `main`, `fix/errosTelaFinanc` e `feat/telaContratos` |
-| Rotas | Funcionalidade planejada; a página existente ainda não implementa o planejamento de trajetos. A branch local `rotas` aponta para o mesmo commit de `contratos` nesta revisão. | `feat/telaContratos` e branch local `rotas` |
-
-As branches de frontend e backend podem conter partes diferentes de um mesmo módulo. Consulte as alterações e os pull requests antes de escolher uma versão para executar.
-
-## Tecnologias
-
-| Camada | Tecnologias utilizadas |
-| --- | --- |
-| Frontend | React 19, Vite, JavaScript/JSX, CSS Modules, React Router, Axios e Zod. |
-| Interface | React Icons, React Hot Toast, Chart.js e react-chartjs-2. |
-| API | Node.js, Express e TypeScript com tipagem estrita. |
-| Banco de dados | PostgreSQL, com o driver `pg`, consultas parametrizadas e transações. |
-| Autenticação | bcrypt, JSON Web Token em cookies, @react-oauth/google e google-auth-library. |
-| E-mail | Resend. |
-| Limitação de requisições | express-rate-limit. |
-| Documentos e arquivos | Multer, Sharp, Cloudflare R2 com o SDK S3, @react-pdf/renderer e pdf-lib, na branch `contratos`. |
-| Ferramentas e infraestrutura | ESLint, GitHub Actions com PR Agent e configurações de hospedagem na Vercel. |
+- **Front-end (`client/`):** React 19, Vite, React Router, Axios, Chart.js, Leaflet, Zod e CSS Modules.
+- **Back-end (`server/`):** Node.js, Express 5, TypeScript, PostgreSQL (`pg`), JWT em cookies, bcrypt, Google OAuth, Resend, Cloudflare R2 (SDK S3), `@react-pdf/renderer`, `pdf-lib`, `sharp` e Google Maps Platform.
+- **Banco de dados (`database/`):** PostgreSQL (Neon), com script completo de criação em [`database/sql/01_schema.sql`](./database/sql/01_schema.sql).
+- **Infraestrutura:** hospedagem na Vercel, com rotina agendada (cron diário em `/system/limpeza-usuarios`) para remoção definitiva de contas expiradas e limpeza dos arquivos no R2.
 
 ## Estrutura do repositório
 
-| Caminho | Conteúdo |
-| --- | --- |
-| [`client/`](./client/) | Aplicação React, páginas, componentes, hooks, serviços e estilos. |
-| [`server/src/`](./server/src/) | API Express: rotas, controllers, middlewares, validações, conexão com o banco e utilitários. |
-| [`docs/`](./docs/) | Materiais e documentação acadêmica do TCC. |
-| [`.github/workflows/`](./.github/workflows/) | Automações do GitHub Actions. |
+```text
+client/     # Interface web (React + Vite)
+server/     # API REST (Node.js + Express + TypeScript)
+database/   # Scripts SQL do banco PostgreSQL
+docs/       # Documentação acadêmica do TCC
+```
 
-A documentação da API está no repositório independente [movandocs](https://github.com/gabriexlss/movandocs), com páginas em `content/`, e é disponibilizada em [devdocs.movan.org](https://devdocs.movan.org). O serviço de PDF está em `server/src/services/` na branch `contratos`.
-
-Esta revisão conferiu `main@802e94c`, `gestaoClientes@2e6a555`, `feat/integracaoClientes@bf6db22`, `contratos@19c32ed`, `feat/telaContratos@1dc9cc5`, `gestaoFinanceira@d21b0b6` e `fix/errosTelaFinanc@483eb93`. A branch de assinatura foi incorporada em `contratos` pelo PR #120; use essa branch para executar a API completa de contratos.
-
-## Executando localmente
+## Como executar localmente
 
 ### Pré-requisitos
 
-- **Git**.
-- **Node.js 22.12 ou superior** e **npm**. O Vite desta versão também aceita Node.js `^20.19.0`.
-- Uma instância de **PostgreSQL** com o schema correspondente à branch escolhida.
-- Credenciais do **Resend** para os fluxos de e-mail e um cliente **Google OAuth** para testar a autenticação Google.
-- Para os documentos da branch de assinatura: um bucket **Cloudflare R2** e suas credenciais.
+- **Node.js** 22+ e **npm**
+- **PostgreSQL** (local ou em nuvem)
 
-> **Banco de dados:** atualmente, o repositório não disponibiliza migrations ou um script de criação das tabelas e views. Solicite à equipe o schema correspondente à branch antes de testar os fluxos com persistência. Executar a API não cria o banco automaticamente.
+### 1. Banco de dados
 
-### 1. Clonar o projeto
+Crie um banco PostgreSQL vazio e execute o script de estrutura:
 
 ```bash
-git clone https://github.com/gabriexlss/movan.git
-cd movan
+psql -U seu_usuario -d movan -f database/sql/01_schema.sql
 ```
 
-O clone utiliza a `main`. Para trabalhar em outro módulo, selecione a branch antes de instalar suas dependências:
-
-```bash
-git switch feat/integracaoClientes
-```
-
-### 2. Configurar o backend
+### 2. Back-end
 
 ```bash
 cd server
@@ -85,56 +55,17 @@ npm install
 cp .env.example .env
 ```
 
-No Windows, também é possível duplicar `.env.example` pelo explorador de arquivos e renomear a cópia para `.env`.
-
-Edite `server/.env` conforme o ambiente:
-
-| Variável | Finalidade |
-| --- | --- |
-| `PORT` | Porta da API. O padrão é `3000`. |
-| `DATABASE_URL` | String de conexão com o PostgreSQL. |
-| `CORS_ORIGEM` | Origens autorizadas, em formato de array JSON, como `["http://localhost:5173"]`. |
-| `SEGREDO_JWT` | Segredo utilizado para assinar e verificar os tokens de autenticação. |
-| `RESEND_API_KEY` | Chave do Resend para envio de e-mails. |
-| `GOOGLE_CLIENT_ID` | ID do cliente Google OAuth utilizado pelo backend. |
-| `SEGREDO_SISTEMA` | Credencial das rotas administrativas do sistema. |
-| `CRON_SECRET` | Segredo utilizado na autenticação da limpeza agendada. |
-
-Exemplo de configuração local, substituindo os valores indicados:
-
-```dotenv
-PORT=3000
-DATABASE_URL=postgresql://usuario:senha@localhost:5432/movan
-CORS_ORIGEM=["http://localhost:5173"]
-SEGREDO_JWT=substitua_por_um_segredo_aleatorio
-```
-
-Os fluxos de e-mail utilizam o remetente `noreply@movan.org`. O envio exige uma configuração do Resend autorizada para esse domínio, ou a adaptação do remetente para um domínio verificado do seu ambiente.
-
-Inicie a API em modo de desenvolvimento:
+Preencha as variáveis em `server/.env` (os comentários no próprio `.env.example` explicam cada campo; para subir o básico localmente você precisa ao menos de `PORT`, `CORS_ORIGEM`, `DATABASE_URL` e `SEGREDO_JWT`, além das chaves externas dos módulos que for testar: Resend, Google OAuth, Cloudflare R2 e GCP).
 
 ```bash
 npm run dev
 ```
 
-Por padrão, ela estará em `http://localhost:3000`. A rota `GET /health` retorna:
+A API iniciará em `http://localhost:3000` (teste em `GET /health`).
 
-```json
-{ "msg": "OK" }
-```
+### 3. Front-end
 
-Essa resposta confirma que a API está atendendo; ela não verifica a conexão com o banco nem a configuração dos serviços externos.
-
-Para executar o JavaScript compilado:
-
-```bash
-npm run build
-npm start
-```
-
-### 3. Configurar o frontend
-
-Em outro terminal, a partir da raiz do repositório:
+Em outro terminal, na raiz do projeto:
 
 ```bash
 cd client
@@ -142,80 +73,27 @@ npm install
 cp .env.example .env
 ```
 
-Configure `client/.env`:
-
-```dotenv
-VITE_API_URL=http://localhost:3000
-VITE_GOOGLE_CLIENT_ID=seu_client_id_do_google
-```
-
-Use o mesmo ID de cliente Google configurado no backend. Cadastre também a origem local do frontend nas origens JavaScript autorizadas do cliente OAuth.
+Configure `VITE_API_URL=http://localhost:3000` (e as chaves públicas do Google OAuth / Maps, se for testar esses fluxos) em `client/.env` e inicie:
 
 ```bash
 npm run dev
 ```
 
-Acesse a URL informada pelo Vite, normalmente `http://localhost:5173`. Se ele utilizar outra porta, ajuste `CORS_ORIGEM` no backend e a configuração do cliente Google. Reinicie os processos após alterar os arquivos `.env`.
+A aplicação ficará disponível em `http://localhost:5173`.
 
-### Configuração adicional do R2
+## Documentação da API
 
-Na branch `contratos`, preencha também no backend:
+A referência completa de rotas, parâmetros, autenticação e respostas está publicada em **[devdocs.movan.org](https://devdocs.movan.org)**.
 
-- `R2_ACCOUNT_ID`
-- `R2_ACCESS_KEY_ID`
-- `R2_SECRET_ACCESS_KEY`
-- `R2_BUCKET_NAME`
-- `CDN_URL`
+## Equipe
 
-`CDN_URL` deve ser a URL HTTPS base usada para disponibilizar os arquivos do bucket. O backend normaliza a barra final ao montar URLs. O bucket armazena assinaturas WebP (até 1 MiB por envio) e PDFs; a limpeza definitiva de usuários também remove seus objetos sob `motoristas/<id>/`.
-
-Mantenha os segredos no backend. Variáveis com o prefixo `VITE_` são incorporadas ao frontend e devem conter apenas informações públicas.
-
-## Comandos disponíveis
-
-Execute os comandos dentro da pasta indicada:
-
-| Pasta | Comando | Descrição |
-| --- | --- | --- |
-| `client/` | `npm run dev` | Inicia o frontend em desenvolvimento. |
-| `client/` | `npm run build` | Gera o frontend em `dist/`. |
-| `client/` | `npm run preview` | Disponibiliza localmente o build do frontend. |
-| `client/` | `npm run lint` | Executa o ESLint. |
-| `server/` | `npm run dev` | Inicia a API com recarregamento via `tsx`. |
-| `server/` | `npm run build` | Compila o TypeScript para `dist/`. |
-| `server/` | `npm start` | Executa `dist/server.js`; requer compilação prévia. |
-| `server/` | `npm run lint` | Executa o ESLint. |
-| `server/` | `npm run lint:fix` | Aplica as correções automáticas disponíveis no ESLint. |
-
-O projeto ainda não possui uma suíte de testes automatizados versionada. O script `test:cron` presente em algumas branches referencia um arquivo de teste ainda ausente; ele não representa uma suíte executável no estado documentado. A revisão com PR Agent complementa a revisão de código e deve ser acompanhada de compilação, lint e validação funcional.
-
-## Branches de desenvolvimento
-
-| Branch | Foco |
-| --- | --- |
-| [`main`](https://github.com/gabriexlss/movan/tree/main) | Base principal do projeto. |
-| [`gestaoClientes`](https://github.com/gabriexlss/movan/tree/gestaoClientes) | Gestão de alunos, responsáveis e escolas. |
-| [`feat/integracaoClientes`](https://github.com/gabriexlss/movan/tree/feat/integracaoClientes) | Integração das telas de clientes com a API. |
-| [`contratos`](https://github.com/gabriexlss/movan/tree/contratos) | API de clientes, contratos, cláusulas, PDFs, assinaturas e cancelamento. |
-| [`feat/telaContratos`](https://github.com/gabriexlss/movan/tree/feat/telaContratos) | Interface do fluxo de contratos. |
-| [`fix/errosTelaFinanc`](https://github.com/gabriexlss/movan/tree/fix/errosTelaFinanc) | Ajustes nas telas financeiras e em componentes da interface. |
-| [`gestaoFinanceira`](https://github.com/gabriexlss/movan/tree/gestaoFinanceira) | Branch histórica de desenvolvimento, divergente da base atual. |
-
-## Hospedagem e manutenção
-
-O frontend e o backend possuem configurações para hospedagem na Vercel. O arquivo [`client/vercel.json`](./client/vercel.json) configura o redirecionamento das rotas da aplicação para `index.html`.
-
-O arquivo [`server/vercel.json`](./server/vercel.json) agenda a limpeza de contas marcadas para exclusão há pelo menos 30 dias. A configuração do cron e de sua autenticação está descrita em [`server/README.md`](./server/README.md).
-
-## Contribuição
-
-1. Escolha a branch relacionada ao módulo e crie uma branch para a alteração.
-2. Configure o ambiente e valide o fluxo afetado com o banco e os serviços necessários.
-3. Execute o lint e o build das partes alteradas.
-4. Abra um pull request descrevendo a mudança e como ela foi validada.
-
-Ao implementar ou integrar um módulo, atualize a tabela de funcionalidades e as páginas correspondentes em `movandocs/content/`. Registre a branch e o commit em `Versões e Branches.md` e execute `npm run check` e `npm run build` no repositório de documentação.
+- **Gabriel Portes do Carmo:** planejamento da arquitetura do projeto e desenvolvimento do back-end
+- **Wilson Roberto:** desenvolvimento do front-end
+- **Vitor de Freitas:** integração cliente-servidor
+- **Nicolly Andrade:** banco de dados e documentação
+- **Carlos Eduardo:** design, criação do protótipo e slides de apresentação
+- **Sabrina:** design, criação do protótipo e slides de apresentação
 
 ---
 
-Desenvolvido como **Trabalho de Conclusão de Curso de Desenvolvimento de Sistemas da ETEC Jardim Ângela**.
+Projeto acadêmico desenvolvido em equipe por 6 alunos do Ensino Médio Integrado ao Técnico em Desenvolvimento de Sistemas — **ETEC Jardim Ângela (Centro Paula Souza)**, São Paulo/SP, 2026.
